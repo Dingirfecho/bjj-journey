@@ -1,0 +1,84 @@
+@font-face{font-family:Dela;src:url(../fonts/dela-gothic-one-latin-400-normal.woff2);font-display:swap;unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Dela;src:url(../fonts/dela-gothic-one-latin-ext-400-normal.woff2);font-display:swap;unicode-range:U+100-2AF,U+1E00-1EFF}
+@font-face{font-family:Dela;src:url(../fonts/dela-gothic-one-greek-400-normal.woff2);font-display:swap;unicode-range:U+370-3FF}
+@font-face{font-family:Zen;src:url(../fonts/zen-kaku-gothic-new-latin-400-normal.woff2);font-display:swap;unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Zen;src:url(../fonts/zen-kaku-gothic-new-latin-700-normal.woff2);font-weight:700;font-display:swap;unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Zen;src:url(../fonts/zen-kaku-gothic-new-latin-ext-400-normal.woff2);font-display:swap;unicode-range:U+100-2AF,U+1E00-1EFF}
+@font-face{font-family:Zen;src:url(../fonts/zen-kaku-gothic-new-latin-ext-700-normal.woff2);font-weight:700;font-display:swap;unicode-range:U+100-2AF,U+1E00-1EFF}
+/* campo: el color del cinturón cubre el panel. papel: las tarjetas. sello: el rojo de la firma. */
+:root{--campo:#fff;--tinta:#17130f;--suave:#5b554e;--linea:#d9d5ce;--papel:#f1efea;--ptinta:#17130f;--psuave:#544e47;--plinea:#d3cec4;--sello:#c8321f}
+:root[data-cinturon=azul]{--campo:#1c4aa8;--tinta:#fff;--suave:#d3def7;--linea:#5077c4}
+:root[data-cinturon=violeta]{--campo:#542a86;--tinta:#fff;--suave:#e2d5f3;--linea:#8259b3}
+:root[data-cinturon=marron]{--campo:#5a3620;--tinta:#fff;--suave:#ecdccf;--linea:#8c654b}
+:root[data-cinturon=negro]{--campo:#161412;--tinta:#fff;--suave:#cbc6bf;--linea:#4a4540}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--campo)}
+body{margin:0;background:var(--campo);color:var(--tinta);font:17px/1.55 Zen,'Noto Sans','Noto Sans Devanagari',system-ui,sans-serif;transition:background-color .35s}
+h1,h2,h3,.marca{font-family:Dela,'Noto Sans Devanagari',Zen,system-ui,sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sello);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+main:focus{outline:0;box-shadow:none}
+
+.escena{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;height:min(54svh,560px);background:var(--papel);color:var(--ptinta)}
+.lienzo{position:relative;flex:1;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.leyenda{position:absolute;left:14px;top:12px;font-size:14px;line-height:1.5;pointer-events:none;color:#17130f}
+.leyenda span{display:flex;align-items:center;gap:7px}.leyenda i{width:13px;height:13px;border-radius:50%;border:1px solid #0005}
+.camara{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.camara button{min-width:44px;height:36px;padding:0 9px;border-radius:9px;background:#fffd;color:#17130f;font-size:14px;box-shadow:0 1px 3px #0002}
+.camara button:hover{background:#fff}
+.sin3d{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+.sin3d[hidden]{display:none}
+.mando{padding:10px 16px 8px;border-top:1px solid var(--plinea)}
+.rotulo h2{font-size:17px}.rotulo p{font-size:15px;line-height:1.4;color:var(--psuave);min-height:2.8em;margin-top:3px}
+.botones{display:flex;align-items:center;gap:6px}
+.botones button{height:44px;min-width:44px;border-radius:50%;display:grid;place-items:center}
+.botones button:hover{background:#0001}.botones .play{background:var(--sello);color:#fff}.botones .play:hover{background:#ab2717}
+.botones svg{width:20px;height:20px;fill:currentColor}
+.botones .vel{border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;height:44px;margin:0 4px;accent-color:var(--sello);background:none}
+
+.panel{padding:0 20px 64px;max-width:760px;margin:auto}
+header{display:flex;align-items:center;gap:18px;padding:18px 0 22px;flex-wrap:wrap}
+.marca{font-size:30px;text-decoration:none}
+nav{display:flex;gap:6px;flex:1;min-width:250px}
+nav a{flex:1;text-decoration:none;font-size:13px;line-height:1.2;text-align:center;padding:9px 0 7px;color:var(--suave)}
+nav a[aria-current]{color:var(--tinta);font-weight:700}
+nav i{display:block;height:13px;border-radius:2px;background:linear-gradient(90deg,var(--c) 68%,var(--punta) 68% 92%,var(--c) 92%);box-shadow:0 0 0 1px var(--linea);margin-bottom:7px;transition:transform .2s}
+nav a[aria-current] i{transform:scaleY(1.55);box-shadow:0 0 0 2px var(--tinta)}
+h1{font-size:clamp(31px,6.2vw,46px)}
+.lead{font-size:18px;margin-top:14px;max-width:62ch}.regla{margin-top:12px;font-size:15px;color:var(--suave);max-width:62ch}
+main h2{font-size:22px;margin:38px 0 6px}
+.lista{list-style:none;margin:0;padding:0}.lista li{border-top:1px solid var(--linea)}.lista li:last-child{border-bottom:1px solid var(--linea)}
+.lista a,.lista button.fila{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;min-height:58px;padding:11px 0;text-decoration:none;text-align:left;font-size:18px;line-height:1.35}
+.lista a:hover,.lista .fila:hover{text-decoration:underline;text-underline-offset:4px}
+.lista small{flex:none;max-width:44%;font-size:14px;color:var(--suave);text-align:right}
+.volver{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:var(--suave);margin-bottom:6px}
+.postura{background:var(--sello);color:#fff;padding:16px 18px;border-radius:12px;margin-top:22px}.postura b{display:block;margin-bottom:3px}
+.tec{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:16px}
+.boton{min-height:44px;padding:9px 18px;border-radius:99px;font-weight:700;background:var(--sello);color:#fff}.boton:hover{background:#ab2717}
+.boton.linea{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+/* La bifurcación: un tronco que se abre hacia cada camino. */
+.horqueta{display:block;width:100%;height:46px;margin-top:20px;fill:none;stroke:var(--tinta);stroke-width:3.5;stroke-linecap:round;overflow:visible}
+.caminos{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.caminos button{background:var(--papel);color:var(--ptinta);border-radius:12px;padding:15px 12px;min-height:92px;font-weight:700;font-size:16px;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;overflow-wrap:break-word}
+.caminos button:hover{background:#fff}.caminos button[aria-expanded=true]{background:var(--sello);color:#fff}
+:root[data-cinturon=blanco] .caminos button:not([aria-expanded=true]):hover{background:#e5e1d9}
+.caminos small{font-weight:400;font-size:13px}
+.detalle{background:var(--papel);color:var(--ptinta);border-radius:14px;padding:22px 20px;margin-top:10px}
+.detalle h3{font-size:23px}.detalle dl{margin:16px 0 20px;display:grid;gap:14px}
+.detalle dt{font-weight:700;font-size:15px}.detalle dd{margin:1px 0 0}
+.detalle .sigue{margin-top:20px;padding-top:16px;border-top:1px solid var(--plinea)}.detalle .sigue a{display:inline-block;padding:6px 0;font-weight:700}
+.elegido{font-weight:700}.elegido small{display:block;font-weight:400;font-size:15px;color:var(--psuave)}
+.pie{margin-top:44px;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}.pie a{display:inline-flex;min-height:44px;align-items:center}
+.eleccion{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0}.eleccion a{font-size:17px;font-weight:700}.eleccion p{color:var(--suave)}
+.fuentes h2{font-size:19px;margin-top:28px}.fuentes a{overflow-wrap:anywhere}
+@media(max-width:420px){.caminos button{font-size:15px;padding:12px 7px}nav{min-width:100%;order:2}nav a{font-size:12.5px}header{padding-bottom:16px;gap:6px}}
+@media(max-width:899px) and (max-height:480px){.escena{position:relative;height:88svh}}
+@media(min-width:900px){
+ body{display:grid;grid-template-columns:minmax(420px,46fr) 54fr}
+ .escena{order:2;height:100vh;height:100dvh}.panel{padding:0 clamp(28px,3.4vw,60px) 80px;margin:0 0 0 auto;width:100%}
+ .mando{padding:16px 24px 18px}.rotulo h2{font-size:23px}.rotulo p{font-size:17px;min-height:3em}
+ .leyenda{left:24px;top:20px;font-size:15px}.camara{right:18px;top:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
