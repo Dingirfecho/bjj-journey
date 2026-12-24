@@ -114,3 +114,4 @@ a.boton{display:inline-flex;align-items:center;text-decoration:none}.cueva .boto
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Apps: que la muesca y la barra de inicio no tapen nada. */
 .escena{padding-top:env(safe-area-inset-top)}.panel{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+@media(min-width:900px){.panel{padding-top:env(safe-area-inset-top)}}

@@ -6,6 +6,7 @@ Dilemas y caminos del jiu-jitsu, cinturón por cinturón, con las técnicas en 3
 - `apps/web/textos/`: todos los textos, un archivo por idioma (castellano, inglés, portugués, francés, griego e hindi). `es.js` es el original y el sitio siempre arranca en castellano. Después de tocar un texto: `node scripts/revisar-textos.mjs`.
 - Al publicar cambios, subí el número de `?v=` en `apps/web/index.html` para que los navegadores no usen archivos viejos.
 - `apps/web/js/escena.js`: el visor 3D (Three.js, incluido en `vendor/`).
+- `apps/app/`, `apps/ios/`, `apps/android/`: las apps, con el sitio adentro (Capacitor). Cómo publicarlas: `PUBLICAR.md`.
 - `scripts/tecnicas.txt` y `scripts/dilemas.txt`: qué transiciones de GrappleMap forman cada técnica y cada dilema, y quién ataca. Los textos están en `textos/es.js` con las mismas claves.
 - `scripts/exportar.py`: genera un archivo por cinturón en `apps/web/data/`. Necesita numpy y `GrappleMap.txt`:
   `GRAPPLEMAP=ruta/GrappleMap.txt python3 scripts/exportar.py`

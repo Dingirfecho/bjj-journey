@@ -1,0 +1,26 @@
+{
+  "appId": "fit.artesmarciales.oss",
+  "appName": "Oss!",
+  "webDir": "www",
+  "ios": {
+    "path": "../ios",
+    "contentInset": "never",
+    "backgroundColor": "#f1efea"
+  },
+  "android": {
+    "path": "../android",
+    "backgroundColor": "#f1efea"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#c8321f",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "style": "LIGHT",
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
