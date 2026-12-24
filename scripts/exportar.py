@@ -1,56 +1,69 @@
-"""Encadena transiciones de GrappleMap y escribe apps/web/data/tecnicas.json.
+"""Encadena transiciones de GrappleMap y escribe apps/web/data/<cinturon>.json.
 
 Uso: GRAPPLEMAP=ruta/GrappleMap.txt python3 scripts/exportar.py
-Cada tecnica es una lista de pasos [transicion, cuadros o null] y quien la hace
-(0 = figura roja de GrappleMap en el primer cuadro, 1 = la azul)."""
-import json, os, numpy as np
+Lee dos listas: tecnicas.txt y dilemas.txt (el formato está en la primera línea de cada una).
+En la salida la figura 0 siempre es "vos". Corta con error si una transición no empalma."""
+import json, os
+import numpy as np
 import grapplemap as gm
-AQUI = os.path.dirname(os.path.abspath(__file__))
-N, E = gm.graph()
-T = json.load(open(os.path.join(AQUI, 'tecnicas.json')))
-out = {}
-for k, t in T.items():
-    F, cortes = [], [0]
-    for e, n in t['pasos']:
-        P = E[abs(e)]['pos'][::-1 if e < 0 else 1]  # negativo: la transicion al reves
-        if F:
-            M = gm.match(P[0], F[-1])
-            if M is None: raise SystemExit(f'{k}: la transicion {e} no empalma')
-            P = [gm.apply(M, p) for p in P][1:]
-        F += P[:n] if n else P
-        cortes.append(len(F) - 1)
-    A = np.array(F)
-    if t['yo'] == 1: A = A[:, ::-1]
-    c = (A.reshape(-1, 3).min(0) + A.reshape(-1, 3).max(0)) / 2
-    A[..., 0] -= c[0]; A[..., 2] -= c[2]
-    out[k] = dict(cortes=cortes, cuadros=[[int(round(v * 1000)) for v in f.reshape(-1)] for f in A])
-    print(k, 'cuadros', len(F), 'cortes', cortes, 'y min %.2f' % A[..., 1].min())
-json.dump(out, open(os.path.join(AQUI, '../apps/web/data/tecnicas.json'), 'w'), separators=(',', ':'))
 
-# Dilemas: un arbol por posicion. Cada tramo empalma con el final del anterior.
-def tramo(pasos, desde, donde):
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CINTURONES = ['blanco', 'azul', 'violeta', 'marron', 'negro']
+N, E = gm.graph()
+
+def leer(archivo):
+    for l in open(os.path.join(AQUI, archivo), encoding='utf8'):
+        if l.strip() and l[0] != '#': yield l.rstrip('\n').split('|')
+
+def pasos(texto):
+    """'101 1203:4 -69' -> [(101, None), (1203, 4), (-69, None)]; negativo: la transicion al reves."""
+    for x in texto.split():
+        e, _, n = x.partition(':')
+        yield int(e), int(n) if n else None
+
+def poses(e): return E[abs(e)]['pos'][::-1 if e < 0 else 1]
+
+def tramo(texto, desde, donde):
     F = [desde]
-    for e in pasos:
-        e, n = e if isinstance(e, list) else (e, None)
-        P = E[abs(e)]['pos'][::-1 if e < 0 else 1]
-        M = gm.match(P[0], F[-1], .09)
+    for e, n in pasos(texto):
+        M = gm.match(poses(e)[0], F[-1], .09)
         if M is None: raise SystemExit(f'{donde}: la transicion {e} no empalma')
-        F += [gm.apply(M, p) for p in P][1:n]
+        F += [gm.apply(M, p) for p in poses(e)][1:n]
     return F
-D = json.load(open(os.path.join(AQUI, 'dilemas.json')))
-sal = {}
-ent = lambda f: [int(round(v * 1000)) for v in f.reshape(-1)]
-for k, d in D.items():
-    p = N[d['inicio']]['p'].copy()
-    if d['yo'] == 1: p = p[::-1].copy()
-    m = p.reshape(-1, 3); c = (m.min(0) + m.max(0)) / 2; p[..., 0] -= c[0]; p[..., 2] -= c[2]
-    tr = {}
-    def bajar(ramas, desde, pre):
-        for n, r in ramas.items():
-            F = tramo(r['e'], desde, k + '/' + pre + n)
-            tr[pre + n] = [ent(f) for f in F]
-            bajar(r.get('r', {}), F[-1], pre + n + '/')
-    bajar(d['ramas'], p, '')
-    sal[k] = dict(inicio=ent(p), tramos=tr)
-    print('dilema', k, {a: len(b) for a, b in tr.items()})
-json.dump(sal, open(os.path.join(AQUI, '../apps/web/data/dilemas.json'), 'w'), separators=(',', ':'))
+
+def inicio(e, rol):
+    """Primera pose, con quien juega de "vos" adelante. En GrappleMap la figura 0 del nodo es la de arriba."""
+    p, nodo = poses(e)[0], N[E[abs(e)]['b' if e < 0 else 'a']]['p']
+    cruzada = gm.match(nodo, p)[0]
+    return p[::-1].copy() if (rol == 'B') != bool(cruzada) else p.copy()
+
+def centrar(F):
+    m = np.array(F).reshape(-1, 3)
+    c = (m.min(0) + m.max(0)) / 2; c[1] = 0
+    return c
+
+ent = lambda F, c=0: [[int(round(v * 1000)) for v in (f - c).reshape(-1)] for f in F]
+sal = {c: dict(tecnicas={}, dilemas={}) for c in CINTURONES}
+
+for k, cint, rol, cadena in leer('tecnicas.txt'):
+    partes = cadena.split(';')
+    F = [inicio(next(pasos(partes[0]))[0], rol)]; cortes = [0]
+    for t in partes:
+        F += tramo(t, F[-1], k)[1:]
+        cortes.append(len(F) - 1)
+    sal[cint]['tecnicas'][k] = dict(cortes=cortes, cuadros=ent(F, centrar(F)))
+
+for k, cint, rol, amenaza, *cuernos in leer('dilemas.txt'):
+    cuernos = [c for c in cuernos if c.strip()]
+    p = inicio(next(pasos(amenaza or cuernos[0]))[0], rol)
+    p -= centrar([p])
+    A = tramo(amenaza, p, k)
+    d = dict(inicio=ent([p])[0], tramos={})
+    if amenaza: d['tramos']['a'] = ent(A)
+    for letra, c in zip('bcd', cuernos): d['tramos'][letra] = ent(tramo(c, A[-1], f'{k} {letra}'))
+    sal[cint]['dilemas'][k] = d
+
+for c, d in sal.items():
+    f = os.path.join(AQUI, f'../apps/web/data/{c}.json')
+    json.dump(d, open(f, 'w'), separators=(',', ':'))
+    print(c, len(d['tecnicas']), 'tecnicas', len(d['dilemas']), 'dilemas', os.path.getsize(f) // 1024, 'KB')

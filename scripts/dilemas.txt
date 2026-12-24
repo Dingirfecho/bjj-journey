@@ -1,0 +1,102 @@
+# id | cinturon | rol (T arriba, B abajo) | amenaza | si no la defiende | si la defiende | otra defensa
+# Cada numero es una transicion de GrappleMap. "1203:4" usa solo los primeros cuadros; "-69" va al reves.
+cadera-kimura|blanco|B|94|135|101 102 1203:4|
+cadera-guillotina|blanco|B|94|135|97|
+cadera-triangulo|blanco|B|94|135|136|
+kimura-triangulo|blanco|B|94 101|102 1203:4|103 78|
+kimura-cadera|blanco|B||854 102 1203:4|852 853 135|
+pendulo-triangulo|blanco|B|89|90|91 78|
+brazo-triangulo|blanco|B||92|92 93 78|
+triangulo-omoplata|blanco|B||78 87 79 1206:4|82 304 297|
+puente-cadera|blanco|B||22 54|262 393 676 389|
+montada-alta|blanco|B||22 54|118 404|
+marco-gancho|blanco|B||387 389|244 12 822|
+kesa-puente|blanco|B||390 787|1165 1166 1167 1168|
+corte-pies|blanco|T|590|591 652|689 121|
+torero-apilar|blanco|T||151 962|192 709|
+rodilla-brazo|blanco|T|460|458 1207:4|457 881|
+rodilla-triangulo|blanco|T|152|100|1169 1170 34|
+espalda-ganchos|blanco|T||1240 1333:4|1241 1243 1244:5|
+espalda-brazo|blanco|T||636 1189:4|73 -69 1243|
+tortuga-tumbar|blanco|T||35|174 204|
+simple-tirar|blanco|B||1101|323|
+doble-simple|azul|T||437|895 1101|
+cuello-espalda|azul|T||785 775|526 738|
+montada-triangulos|azul|T|374|695 696 -235 1197:3|140 141|
+norte-sur-rodar|azul|B|21|1376|1377|
+mariposa-espalda|azul|B|139 159|157|158|
+mariposa-slx|azul|B|139|159 157|947 867|
+sentado-doble|azul|B||889 890|113 78|
+mariposa-brazo|azul|B||170 177|845 603|
+arrastre-x|azul|B|462|650 649|647 558|
+over-doble|azul|T|477 156|194|195 324 1319|
+z-rodear|azul|T||494|712 715 652|
+corte-atras|azul|T|493|593 594|592 655 654|
+cien-brazo-espalda|azul|T||460 458 1207:4|259 527 37 34|
+cien-montar|azul|T|315|317|318 78|
+adelante-atras|azul|T||1246|539|
+osoto-rodilla|azul|T||543 839|544|
+dos-uno-tobillo|azul|T||333|332 1276 984|
+arrastre-ouchi|azul|T||345 439|1389 1248|
+bajar-pasar|azul|T|862|989 996 990|1414 1416|
+doble-levantar|azul|T|1147|1141 1140 1145|1139 1143 1140 1145|
+omoplata-rodar|violeta|B||297 428:4|155 305 701 297|
+angulo|violeta|B||427 288 297|431 78|
+omoplata-mono|violeta|B||288 297|708 1316:4|
+arana-omoplata|violeta|B||301 288 297|760|761
+arana-doble|violeta|B||847|857 93 78|
+slx-x|violeta|B||867|1052 1098 1099 1394 1395|
+x-direcciones|violeta|B||558|559 562|
+inversa-drag|violeta|B||868 501|583 584 663|
+inversa-triangulo|violeta|B||643 644 78|866 867|
+drag-darce|violeta|B||329|781 1191:3|
+underhook-media|violeta|B||529 219 220 148 370|1183 1122 1125|
+dogfight|violeta|B||64 1312|149 148 370|
+media-profunda|violeta|B||148 370|216 1456|
+berimbolo-talon|violeta|B||518 1259|686 116|
+guillotina-omoplata|violeta|B||412 1205:4|703 288 297|
+pulpo|violeta|B|512|513|514|
+pinza-omoplata|violeta|B||422 77 78|423 427 288|
+cruce-triangulo|violeta|B||425 757 758|426 431 78|
+overhook|violeta|B|16|17 18|640 641 77 78|
+electrica|violeta|B|127|128|130 667|
+drag-pecho|marron|T|548|556 721|549 1191:3|
+drag-invertir|marron|T|622|623|1260 1259|
+drag-huida|marron|T||548 556 721|639 377 400|
+talon-drag|marron|T||116 1216:5|617 618 548|
+apilar-brazo|marron|T|364|472 475|891 1207:4|
+corte-xpass|marron|T||493 593 594|215|
+abierta-piernas|marron|T||614|811 121|
+torero-drag|marron|T||151 962|955 954|
+media-aplastar|marron|T||861|406 407|
+media-montar|marron|T||534 535|551 1200 1247|
+kimura-brazo|marron|T||379 1192:4|237 236 1197:3|
+tortuga-crucifijo|marron|T|737|286|736|
+sprawl-crucifijo|marron|T||735 733|783 526 738|
+sprawl-triangulo|marron|T||1134|319 78|
+pinza-darce|marron|T|780 769|774 779 1191:3|775|
+anaconda-espalda|marron|B||1344 1347|1346 526 738|
+s-mount|marron|T|142|782|697 166 45|
+truck-gemelo|marron|T||11 1198:4|10 251 1243|
+ashi-drag|marron|T||683 330 116|616 618 548|
+ashi-aplastar|marron|T||958 957|959 1106|
+guardia-completa|negro|B|94|135|97|101 103 78
+tortuga-tres|negro|T||204 205 1241 1243|753 892 1243|737 736
+truck-twister|negro|T|10|251 1243|250 1222 1223:4|
+telarana-tres|negro|T||47 48 225 1211:4|50|49 115 1190:4
+telarana-triangulo|negro|T||225 1211:4|74 1206:4|
+imanari|negro|T|912 915|942 116|943 1204:4|
+whizzer|negro|T||869|1082 994|
+dos-uno-carga|negro|T||961 1248|1419 994|
+kimura-crucifijo|negro|B||1154 1155 1181|731 732 733|
+kimura-tortuga|negro|B|1172|1174 1175 1180|1176 238 1192:4|
+lockdown|negro|B||129 127 128|61 63 64 1312|
+claw|negro|B||298 428:4|705 706 1027|
+mariposa-tres|negro|B||157|842 843|158
+tornado|negro|B|1457|1294|1295 1296|
+abajo-doble|negro|B||326|743 744|
+puente-doble|negro|B|246 904|909|910 734|
+goma|negro|B||277 79 1206:4|281 708 1316:4|
+delariva|negro|B||1442|882 1010|
+triangulo-ajuste|negro|B|82|81 1206:4|83|
+guillotinas|negro|T|415|416 412 1205:4|417|

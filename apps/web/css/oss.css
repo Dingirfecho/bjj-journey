@@ -73,16 +73,21 @@ main h2{font-size:22px;margin:38px 0 6px}
 .tabs{margin:18px 0 0;gap:0;border-bottom:1px solid var(--linea)}
 .tabs a{flex:none;font-size:17px;padding:11px 0 10px;margin-right:26px;border-bottom:4px solid transparent}.tabs a[aria-current]{border-color:var(--sello)}
 main .tabs+h2{margin-top:24px}.baj{color:var(--suave);font-size:16px;margin-bottom:14px}
-.luchas{display:grid;gap:10px}
-.luchas a{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:end;background:var(--sello);color:#fff;border-radius:14px;padding:16px 18px;text-decoration:none}
-.luchas a:hover{background:#ab2717}.luchas b{grid-column:1/-1;font:400 21px/1.2 Dela,'Noto Sans Devanagari',Zen,sans-serif}.luchas small{font-size:14px}
-.quien{display:inline-block;font-weight:700;font-size:15px;padding:4px 12px;border-radius:99px;background:var(--papel);color:var(--ptinta);margin-bottom:12px}.quien.vos{background:var(--sello);color:#fff}
-.ops{display:grid;gap:10px;margin-top:20px}
-.ops button{background:var(--papel);color:var(--ptinta);border-radius:12px;padding:15px 18px;min-height:58px;text-align:left;font-weight:700;font-size:18px;line-height:1.3}@media(hover:hover){.ops button:hover{background:var(--sello);color:#fff}}
+.numerada{counter-reset:n}.numerada li{counter-increment:n}.numerada a{justify-content:flex-start}
+.numerada a::before{content:counter(n);flex:none;width:34px;font:400 19px/1 Dela,sans-serif;color:var(--suave)}
+.numerada em{display:block;font-style:normal;font-size:15px;color:var(--suave)}
+/* El dilema: la amenaza arriba y un cuerno por cada reacción. */
+.donde{color:var(--suave);margin-top:6px}
+.amenaza,.cuernos button{background:var(--papel);color:var(--ptinta);border-radius:14px;text-align:left;line-height:1.4}
+.amenaza{display:block;width:100%;padding:15px 18px;margin-top:18px;font-size:18px}.amenaza small{display:block;font-weight:700;font-size:15px}
+.amenaza+.horqueta{margin-top:0}
+.cuernos{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.cuernos button{padding:15px 16px 17px;font-size:16px;display:flex;flex-direction:column;gap:7px}.cuernos b{font-size:18px;line-height:1.25}
+.amenaza[aria-pressed=true],.cuernos button[aria-pressed=true]{background:var(--sello);color:#fff}
+@media(hover:hover){.amenaza[aria-pressed=false]:hover,.cuernos button[aria-pressed=false]:hover{box-shadow:inset 0 0 0 2px var(--sello)}}
+.clave{font-size:18px;max-width:62ch}
+@media(max-width:600px){.cuernos button{padding:13px 12px 15px}.cuernos b{font-size:17px}.cuernos[style*="3"]{grid-template-columns:1fr}.amenaza:has(~.cuernos[style*="3"])+.horqueta{height:10px;visibility:hidden}}
 .compacta h1{font-size:clamp(26px,4.6vw,38px)}h1:focus{outline:0;box-shadow:none}
-.final{border-radius:14px;padding:20px;background:var(--papel);color:var(--ptinta)}.final p{font-size:18px;margin-top:10px}.final.mal{background:var(--sello);color:#fff}
-.acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.acciones+.regla{margin-top:14px}
-main h2.chico{font-size:16px;margin-top:30px}.migas{margin:4px 0 0;padding-left:22px}.migas button{min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .guia{margin:0;padding-left:0;list-style:none;counter-reset:g}.guia li{counter-increment:g;position:relative;padding:16px 0 14px 52px;border-top:1px solid var(--linea)}
 .guia li::before{content:counter(g);position:absolute;left:0;top:14px;font:400 30px/1.1 Dela,sans-serif}.guia h3{font-size:19px}.guia p{margin-top:5px}
 .ver{min-height:44px;padding:0;text-align:left;font-weight:700;text-decoration:underline;text-underline-offset:4px}.ver small{font-weight:400;color:var(--suave);margin-left:6px;font-size:14px}

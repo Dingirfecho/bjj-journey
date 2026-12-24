@@ -1,0 +1,154 @@
+# id | cinturon | rol (T arriba, B abajo) | pasos separados por ";", cada uno con una o mas transiciones de GrappleMap
+upa|blanco|B|22;54
+escape-cadera|blanco|B|388;389
+codo-rodilla|blanco|B|262;393;676 389
+marco-cadera|blanco|B|387;389
+puente-kesa|blanco|B|1165;1166;1167;1168
+hip-bump|blanco|B|94;135
+kimura|blanco|B|94 101;102;1203:4
+guillotina|blanco|B|94;97
+barrido-montada|blanco|B|118;404
+abrir-guardia|blanco|T|590;591;652
+abrir-parado|blanco|T|117;202;1332
+stack-pass|blanco|T|192;709
+pasaje-pie|blanco|T|689;121
+torero|blanco|T|151;962
+rodilla-panza|blanco|T|460
+aplanar-montar|blanco|T|457;881
+montar-cien|blanco|T|315;317
+kesa|blanco|T|859;858
+mataleon|blanco|T|1241;1243;1244:5
+ganchos|blanco|T|174;204;205
+tumbar-tortuga|blanco|T|35
+levantada|blanco|B|977
+clinch|blanco|T|451
+osoto|blanco|T|543;839
+proyeccion-cadera|blanco|T|334
+simple|blanco|B|1101
+doble-pierna|blanco|B|438;437
+pendulo|blanco|B|89;90
+sprawl|blanco|B|381
+escape-espalda|blanco|B|314;321
+panza-escape|blanco|B|790;791
+triangulo|azul|B|89;91;78
+triangulo-angulo|azul|B|87;79;1206:4
+armbar|azul|T|458;1207:6
+armbar-guardia|azul|B|92
+espalda-brazo|azul|T|636;1189:4
+montada-triangulo|azul|T|374;140;141
+rodilla-triangulo|azul|T|152;100
+corte-rodilla|azul|T|493;593;594
+pasar-media|azul|T|406;407
+z-corte|azul|T|712;715;652
+x-pass|azul|T|215
+doble-abajo|azul|T|195;324;1319
+sacar-ganchos|azul|T|486;489;487
+media-drag|azul|B|499;500;504 817
+sentado-doble|azul|B|889;890
+mariposa|azul|B|139;159;157
+arrastre-espalda|azul|T|345;439
+snapdown|azul|T|989;996;990
+tobillo|azul|T|332;1276;984
+duck-under|azul|T|1414;1416
+inside-trip|azul|T|1246
+ouchi|azul|T|1389;1248
+knee-pick|azul|T|544
+simple-parado|azul|T|1159;1000
+zancadilla|azul|T|333
+escape-triangulo|azul|T|322;121
+escape-armbar|azul|T|72
+tortuga-levantar|azul|B|968
+giro-rodillas|azul|B|474;478
+kesa-espalda|azul|B|390;787
+norte-sur-escape|azul|B|21;1376
+arana-patada|azul|B|759;760
+arm-drag|violeta|B|329
+omoplata|violeta|B|302;288;297
+omoplata-mono|violeta|B|708;1316:4
+single-x|violeta|B|947;867
+slx-x|violeta|B|1052;1098 1099;1394 1395
+berimbolo|violeta|B|518;1259
+media-underhook|violeta|B|529;219;220;148 370
+media-profunda|violeta|B|500;505;148 370
+dogfight|violeta|B|63;64;1312
+godfather|violeta|B|313
+x-barrido|violeta|B|434;558
+x-derribo|violeta|B|559;562
+mariposa-espalda|violeta|B|139 159;158
+mariposa-tobillo|violeta|B|842;843
+mariposa-brazo|violeta|B|170;177
+drag-flanco|violeta|B|845;603
+inversa-triangulo|violeta|B|643;644 78
+inversa-espalda|violeta|B|868;501
+barrido-palo|violeta|B|462;650;649
+arana-omoplata|violeta|B|299;301;288 297
+arana-doble|violeta|B|847
+arana-armbar|violeta|B|857
+pulpo-espalda|violeta|B|511;512;514
+pulpo-cadera|violeta|B|511;512;513
+pinza|violeta|B|76;422;77 78
+triangulo-dos-uno|violeta|B|211;426;431 78
+cruzar-brazo|violeta|B|425;757;758
+overhook|violeta|B|16;17;18
+electrica|violeta|B|127;130
+guillotina-brazo|violeta|B|412;1205:4
+leg-drag|marron|T|492;548;556 721
+drag-invertir|marron|T|622;623
+over-under|marron|T|477;156;194
+torero-drag|marron|T|955;954
+aplastar-piernas|marron|T|1266;1267;1289
+cangrejo|marron|T|1213;1265
+voltereta|marron|T|137;598
+paso-atras|marron|T|655;654
+body-lock|marron|B|160;1284;1285
+media-montar|marron|T|533;534;535
+media-pierna|marron|T|551;1200;1247
+darce|marron|T|548;549;1191:3
+tortuga-darce|marron|T|780;769;774 779;1191:3
+anaconda|marron|B|1344;1347
+triangulo-brazo|marron|T|696;-235;1197:3
+kimura-ns|marron|T|379;1192:4
+s-mount|marron|T|142;697;166 45
+telarana|marron|T|47;48;225;1211:4
+crucifijo|marron|T|737;736
+crucifijo-kimura|marron|T|1186;1187;1188
+espalda-aplanar|marron|T|1229;1231;1323;1324:4
+silla|marron|T|1169;1170;34
+llave-rodilla|marron|T|420;421;1204:4
+media-rodilla|marron|T|860;883;1204:4
+talon|marron|T|116;1216:5
+truck-gemelo|marron|T|11;1198:4
+seoi|marron|T|539
+bombero|marron|T|1419;994
+goma|marron|B|289;290;291
+whip-up|marron|B|57;61;63
+cadena|negro|B|94;101;103;78
+norte-sur|negro|T|20;1215:6
+imanari-talon|negro|T|912;915;942;116 1216:5
+imanari-rodilla|negro|T|912;915;943;1204:4
+truck|negro|T|257;256
+twister|negro|T|10;250;1222;1223:4
+helicoptero|negro|B|691;693
+tornado-kimura|negro|B|1457;1294
+tornado-triangulo|negro|B|1457;1295;1296
+simple-crucifijo|negro|B|731;732;733
+leg-weave|negro|T|869
+telarana-triangulo|negro|T|74;1206:4
+montada-telarana|negro|T|695;724;725;1092
+rueda-espalda|negro|T|784
+espalda-parado|negro|T|1302;1303:4
+kimura-parado|negro|B|1154;1155;1181
+kimura-tortuga|negro|B|1172;1174;1175 1180
+kimura-giro|negro|B|1172;1176;238;1192:4
+abajo-crucifijo|negro|B|743;744
+goma-mono|negro|B|276;281;708;1316:4
+goma-triangulo|negro|B|276;277;79;1206:4
+delariva|negro|B|1442
+dlr-cambio|negro|B|485;882;1010
+trip-berimbolo|negro|B|517;518;1259
+drag-berimbolo|negro|T|1260;1259
+x-empuje|negro|B|561;563
+electrica-llave|negro|B|127;128
+darce-electrico|negro|T|579;580;1191:3
+capoeira|negro|T|420;723
+levantar-crucifijo|negro|T|742;453
