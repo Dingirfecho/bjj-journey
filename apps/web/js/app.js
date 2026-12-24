@@ -5,7 +5,7 @@ const anotar = (k, v) => { try { localStorage.setItem(k, v); self.NATIVA?.copiar
 // Siempre arranca en castellano; solo cambia si la persona elige otro idioma.
 const IDIOMAS = { es: 'Español', en: 'English', pt: 'Português', fr: 'Français', el: 'Ελληνικά', hi: 'हिन्दी' };
 const V = new URL(import.meta.url).search; // la versión del sitio, para que el navegador no mezcle archivos viejos
-const guardado = leer('oss.idioma');
+const guardado = leer('oss.idioma') ?? new URLSearchParams(location.search).get('idioma'); // en la dirección, solo si no se puede guardar
 const idioma = Object.hasOwn(IDIOMAS, guardado ?? '') ? guardado : 'es';
 const T = (await import(`../textos/${idioma}.js${V}`)).default;
 const ui = T.ui, $ = (id) => document.getElementById(id);
@@ -261,7 +261,7 @@ $('cinturones').setAttribute('aria-label', ui.cinturones);
 $('escena').setAttribute('aria-label', ui.lienzo);
 $('idioma').setAttribute('aria-label', ui.idioma);
 $('idioma').innerHTML = Object.entries(IDIOMAS).map(([k, n]) => `<option value="${k}" lang="${k}"${k === idioma ? ' selected' : ''}>${n}</option>`).join('');
-$('idioma').onchange = (e) => { anotar('oss.idioma', e.target.value); location.reload(); };
+$('idioma').onchange = (e) => { const l = e.target.value; anotar('oss.idioma', l); if (leer('oss.idioma') === l) location.reload(); else location.search = `?idioma=${l}`; };
 armarMandos(); ruta(); addEventListener('hashchange', ruta);
 
 try {
