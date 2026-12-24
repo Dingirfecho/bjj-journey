@@ -1,6 +1,16 @@
-import es from '../textos/es.js';
+// Lo elegido queda en el dispositivo. En las apps, native.js guarda además una copia.
+const leer = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const anotar = (k, v) => { try { localStorage.setItem(k, v); self.NATIVA?.copiar(); } catch { /* sin almacenamiento */ } };
 
-const T = es, ui = T.ui, $ = (id) => document.getElementById(id);
+// Siempre arranca en castellano; solo cambia si la persona elige otro idioma.
+const IDIOMAS = { es: 'Español', en: 'English', pt: 'Português', fr: 'Français', el: 'Ελληνικά', hi: 'हिन्दी' };
+const V = new URL(import.meta.url).search; // la versión del sitio, para que el navegador no mezcle archivos viejos
+const guardado = leer('oss.idioma');
+const idioma = Object.hasOwn(IDIOMAS, guardado ?? '') ? guardado : 'es';
+const T = (await import(`../textos/${idioma}.js${V}`)).default;
+const ui = T.ui, $ = (id) => document.getElementById(id);
+document.documentElement.lang = idioma;
+document.querySelector('meta[name=description]').content = ui.meta;
 const ORDEN = ['blanco', 'azul', 'violeta', 'marron', 'negro'];
 const ropa = { piel: '#c48a62', pelo: '#2a1a12', short: '#1b1c21' };
 const compa = { piel: '#e6bb99', pelo: '#70492b', remera: '#dedad2', short: '#8f9198' };
@@ -13,17 +23,16 @@ const CINTA = {
 };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-/* Lo elegido queda en el dispositivo. */
 const CLAVE = 'oss.caminos';
 let elegidos = {};
-try { elegidos = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { /* sin almacenamiento */ }
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(elegidos)); } catch { /* idem */ } };
+try { elegidos = JSON.parse(leer(CLAVE)) || {}; } catch { /* guardado ilegible: se empieza de nuevo */ }
+const guardar = () => anotar(CLAVE, JSON.stringify(elegidos));
 
 /* ---------- Escena ---------- */
 let esce = null, tecActual = null, cintaActual = null;
 let leyendas = [], pedido = 0; // el texto de cada paso en pantalla, y el último movimiento pedido
 const datos = {}; // un archivo por cinturón, que se baja cuando hace falta
-const traer = (c) => (datos[c] ||= fetch(`data/${c}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { delete datos[c]; throw e; }));
+const traer = (c) => (datos[c] ||= fetch(`data/${c}.json${V}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { delete datos[c]; throw e; }));
 const quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ICONO = {
   play: '<path d="M6 3.5v17l14-8.5z"/>', pausa: '<path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/>',
@@ -127,7 +136,8 @@ function mostrarDilema(id, cuerno, sigue) {
 
 /* ---------- Páginas ---------- */
 const enlace = (id) => `<a href="#${id}">${esc(T.decisiones[id].titulo)}</a>`;
-const pie = () => `<div class="pie"><a href="#mi-camino">${ui.mi}</a><a href="#fuentes">${ui.fuentes}</a></div>`;
+const pie = () => `<div class="pie"><a href="#la-cueva">${ui.cueva}</a><a href="#mi-camino">${ui.mi}</a><a href="#fuentes">${ui.fuentes}</a><a href="privacidad.html#${idioma}">${ui.privacidad}</a></div>`;
+const invitacion = () => `<aside class="cueva"><h2>${ui.cuevaTitulo}</h2><p>${ui.cuevaTexto}</p><a class="boton" href="#la-cueva">${ui.cueva}</a></aside>`;
 
 const SECCION = ['dilemas', 'guia', 'tecnicas'];
 function pagCinturon(c, sec = 'dilemas') {
@@ -145,13 +155,13 @@ function pagCinturon(c, sec = 'dilemas') {
       <h2>${ui.guiaPasos}</h2><ol class="guia">${g.pasos.map(([t, d, k]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p><button class="ver" data-tec="${k}"><span>${esc(T.tecnicas[k].nombre)}</span> <small></small></button></li>`).join('')}</ol>
       <h2>${ui.guiaErrores}</h2>${li(g.errores)}<h2>${ui.guiaSenales}</h2>${li(g.senales)}
       <h2>${ui.fuera}</h2><p class="baj">${ui.fueraBajada}</p>
-      <ul class="lista">${de(T.decisiones).map(([id, d]) => `<li><a href="#${id}"><span>${esc(d.titulo)}</span>${d.caminos[elegidos[id]] ? `<small>${esc(d.caminos[elegidos[id]].titulo)}</small>` : ''}</a></li>`).join('')}</ul>${pie()}`);
+      <ul class="lista">${de(T.decisiones).map(([id, d]) => `<li><a href="#${id}"><span>${esc(d.titulo)}</span>${d.caminos[elegidos[id]] ? `<small>${esc(d.caminos[elegidos[id]].titulo)}</small>` : ''}</a></li>`).join('')}</ul>${invitacion()}${pie()}`);
   } else {
     mostrarPagina(c, ts[0][0], `${cab}<ul class="lista">${ts.map(([id, t]) => `<li><button class="fila" data-tec="${id}"><span>${esc(t.nombre)}</span><small></small></button></li>`).join('')}</ul>
       ${cuidado(c)}${pie()}`);
   }
 }
-const cuidado = (c) => `<p class="regla">${ui.cuidado}${c === 'marron' || c === 'negro' ? ` ${ui.cuidadoLlaves}` : ''}</p>`;
+const cuidado = (c) => `<p class="regla">${ui.cuidado}${c === 'marron' || c === 'negro' ? ` ${ui.cuidadoLlaves}` : ''} <a href="#la-cueva">${ui.cueva}</a></p>`;
 
 // Un tronco en el medio y una rama hasta el centro de cada tarjeta.
 const horqueta = (n) => `<svg class="horqueta" viewBox="0 0 600 46" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: n }, (_, i) => { const x = ((i + 0.5) / n) * 600; return `<path vector-effect="non-scaling-stroke" d="M300 0C300 26 ${x} 16 ${x} 46"/>`; }).join('')}</svg>`;
@@ -210,6 +220,19 @@ function pagMia() {
   document.querySelectorAll('[data-sacar]').forEach((b) => { b.onclick = () => { delete elegidos[b.dataset.sacar]; guardar(); pagMia(); }; });
 }
 
+/* El dojo de Federico: la app llega hasta la idea, y acá se pasa a aprenderlo en persona. */
+const CUEVA = {
+  wa: 'https://wa.me/5491128575753', web: 'https://lacuevadojo.ninja/', instagram: 'https://www.instagram.com/lacuevadojo/',
+  mapa: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('La Cueva Dojo, Av. Gaona 3198, Buenos Aires')}`,
+};
+function pagCueva() {
+  const fuera = (u, t, c = 'boton linea') => `<a class="${c}" href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  mostrarPagina(cintaActual || 'blanco', tecActual || 'upa', `<h1>${ui.cuevaTitulo}</h1><p class="lead">${ui.cuevaTexto}</p>
+    <div class="acciones">${fuera(`${CUEVA.wa}?text=${encodeURIComponent(ui.cuevaMsg)}`, ui.cuevaWa, 'boton')}${fuera(CUEVA.mapa, ui.cuevaMapa)}${fuera(CUEVA.instagram, 'Instagram')}${fuera(CUEVA.web, ui.cuevaWeb)}</div>
+    <h2>${ui.cuevaClases}</h2><p>Av. Gaona 3198, Buenos Aires</p><ul class="puntos"><li>${ui.cuevaAdultos}</li><li>${ui.cuevaChicos}</li></ul><p class="regla">${ui.cuevaNota}</p>
+    <p class="lead">${ui.cuevaLejos}</p>${pie()}`);
+}
+
 function pagFuentes() {
   mostrarPagina(cintaActual || 'blanco', tecActual || 'upa', `<div class="fuentes"><h1>${ui.fuentes}</h1>${T.fuentes.map(([t, d, u]) => `<h2>${t}</h2><p>${esc(d)}</p>${u ? `<a href="${u}" rel="noopener">${u.replace('https://', '')}</a>` : ''}`).join('')}</div>${pie()}`);
 }
@@ -229,16 +252,20 @@ function mostrarPagina(cint, tec, html, compacta = false) {
 
 function ruta(e) {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (T.decisiones[h]) pagDecision(h); else if (h.startsWith('d-') && T.dilemas[h.slice(2)]) pagDilema(h.slice(2)); else if (h === 'mi-camino') pagMia(); else if (h === 'fuentes') pagFuentes();
+  if (T.decisiones[h]) pagDecision(h); else if (h.startsWith('d-') && T.dilemas[h.slice(2)]) pagDilema(h.slice(2)); else if (h === 'mi-camino') pagMia(); else if (h === 'fuentes') pagFuentes(); else if (h === 'la-cueva') pagCueva();
   else { const [c, s] = h.split('-'); pagCinturon(ORDEN.includes(c) ? c : 'blanco', SECCION.includes(s) ? s : 'dilemas'); }
   if (e) { scrollTo(0, 0); $('contenido').focus({ preventScroll: true }); }
 }
 
 $('cinturones').setAttribute('aria-label', ui.cinturones);
+$('escena').setAttribute('aria-label', ui.lienzo);
+$('idioma').setAttribute('aria-label', ui.idioma);
+$('idioma').innerHTML = Object.entries(IDIOMAS).map(([k, n]) => `<option value="${k}" lang="${k}"${k === idioma ? ' selected' : ''}>${n}</option>`).join('');
+$('idioma').onchange = (e) => { anotar('oss.idioma', e.target.value); location.reload(); };
 armarMandos(); ruta(); addEventListener('hashchange', ruta);
 
 try {
-  const { Escenario } = await import('./escena.js');
+  const { Escenario } = await import(`./escena.js${V}`);
   esce = new Escenario($('lienzo'), { alCambiar });
   window.oss = esce;
   cintaActual = tecActual = null; ruta();

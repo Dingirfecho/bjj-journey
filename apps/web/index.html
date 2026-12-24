@@ -5,12 +5,12 @@
 <title>Oss!</title>
 <meta name="claude:search" content="Oss! es una guía de jiu-jitsu brasileño por cinturones. Tiene 100 dilemas de ataques encadenados, 20 por cinturón, y más de 150 técnicas, todo animado en 3D con dos figuras y una cámara que se puede girar.">
 <meta name="description" content="Dilemas y caminos del jiu-jitsu, cinturón por cinturón, con las técnicas en 3D.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/oss.css">
+<link rel="stylesheet" href="css/oss.css?v=4">
 </head>
 <body>
-<section class="escena" id="escena" aria-label="Técnica en 3D">
+<section class="escena" id="escena">
   <div class="lienzo"><canvas id="lienzo" tabindex="0" role="img"></canvas>
     <p class="leyenda" id="leyenda"></p>
     <div class="camara" id="camara"></div>
@@ -22,9 +22,9 @@
   </div>
 </section>
 <div class="panel">
-  <header><a class="marca" id="marca" href="#blanco">Oss!</a><nav id="cinturones"></nav></header>
+  <header><a class="marca" id="marca" href="#blanco">Oss!</a><nav id="cinturones"></nav><select id="idioma"></select></header>
   <main id="contenido" tabindex="-1"></main>
 </div>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>
