@@ -17,10 +17,13 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
 const CLAVE = 'oss.caminos';
 let elegidos = {};
 try { elegidos = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { /* sin almacenamiento */ }
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(elegidos)); } catch { /* idem */ } };
+let vistos = {};
+try { vistos = JSON.parse(localStorage.getItem('oss.finales')) || {}; } catch { /* idem */ }
+const finales = (id) => Object.keys(T.lucha[id].nodos).filter((k) => T.lucha[id].nodos[k].fin);
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(elegidos)); localStorage.setItem('oss.finales', JSON.stringify(vistos)); } catch { /* idem */ } };
 
 /* ---------- Escena ---------- */
-let esce = null, datos = null, tecActual = null, cintaActual = null;
+let esce = null, datos = null, luchas = null, escenaActual = null, tecActual = null, cintaActual = null;
 const ICONO = {
   play: '<path d="M6 3.5v17l14-8.5z"/>', pausa: '<path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/>',
   antes: '<path d="M5 4h3v16H5zM20 4v16L9 12z"/>', despues: '<path d="M16 4h3v16h-3zM4 4v16l11-8z"/>',
@@ -62,13 +65,13 @@ function armarMandos() {
 }
 
 function alCambiar(t, paso) {
+  $('barra').value = t;
+  const k = esce.andando ? 'pausa' : 'play';
+  if ($('bPlay').dataset.k !== k) { $('bPlay').dataset.k = k; $('bPlay').innerHTML = svg(k); $('bPlay').setAttribute('aria-label', ui[k]); }
   if (!tecActual) return;
   const pasos = T.tecnicas[tecActual].pasos;
   const txt = `${ui.pasoN.replace('{a}', paso + 1).replace('{b}', pasos.length)}. ${pasos[paso]}`;
   if ($('tecPaso').textContent !== txt) $('tecPaso').textContent = txt;
-  $('barra').value = t;
-  const k = esce.andando ? 'pausa' : 'play';
-  if ($('bPlay').dataset.k !== k) { $('bPlay').dataset.k = k; $('bPlay').innerHTML = svg(k); $('bPlay').setAttribute('aria-label', ui[k === 'pausa' ? 'pausa' : 'play']); }
 }
 
 function vestir(cint) {
@@ -82,7 +85,7 @@ function vestir(cint) {
 
 function mostrar(id, tocar = true) {
   if (id === tecActual) return;
-  tecActual = id;
+  tecActual = id; escenaActual = null;
   $('tecNombre').textContent = T.tecnicas[id].nombre;
   $('tecPaso').textContent = T.tecnicas[id].pasos[0];
   if (!esce || !datos) return;
@@ -93,18 +96,69 @@ function mostrar(id, tocar = true) {
 }
 const rotular = (b) => { const s = b.querySelector('small'); if (s) s.textContent = b.dataset.tec === tecActual ? ui.viendo : ui.ver; };
 
+/* Un tramo de dilema en la escena. Sin tramo, la pose inicial quieta. */
+function mostrarTramo(id, camino) {
+  const d = T.lucha[id], n = d.nodos[camino];
+  const sigue = escenaActual?.id === id && camino.startsWith(escenaActual.camino) && camino !== escenaActual.camino;
+  tecActual = null; escenaActual = { id, camino };
+  $('tecNombre').textContent = d.titulo; $('tecPaso').textContent = n.txt;
+  if (!esce || !luchas) return;
+  const q = camino ? luchas[id].tramos[camino] : [luchas[id].inicio, luchas[id].inicio];
+  esce.andando = false; $('barra').max = q.length - 1;
+  esce.cargar({ cortes: [0, q.length - 1], cuadros: q }, sigue);
+  if (camino) esce.tocar(!matchMedia('(prefers-reduced-motion:reduce)').matches);
+  if (camino && !esce.andando) esce.ir(q.length - 1);
+}
+
 /* ---------- Páginas ---------- */
 const enlaceDilema = (id) => `<a href="#${id}">${esc(T.dilemas[id].titulo)}</a>`;
 const pie = () => `<div class="pie"><a href="#mi-camino">${ui.mi}</a><a href="#fuentes">${ui.fuentes}</a></div>`;
 
-function pagCinturon(c) {
-  const x = T.cinturones[c];
-  const ds = Object.entries(T.dilemas).filter(([, d]) => d.cinturon === c);
-  const ts = Object.entries(T.tecnicas).filter(([, t]) => t.cinturon === c);
-  mostrarPagina(c, ts[0][0], `<h1>${x.nombre}: ${x.titulo.toLowerCase()}</h1><p class="lead">${esc(x.texto)}</p><p class="regla">${esc(x.regla)}</p>
-    <h2>${ui.dilemas}</h2><ul class="lista">${ds.map(([id, d]) => `<li><a href="#${id}"><span>${esc(d.titulo)}</span>${elegidos[id] && d.caminos[elegidos[id]] ? `<small>${esc(d.caminos[elegidos[id]].titulo)}</small>` : ''}</a></li>`).join('')}</ul>
-    <h2>${ui.tecnicas}</h2><ul class="lista">${ts.map(([id, t]) => `<li><button class="fila" data-tec="${id}"><span>${esc(t.nombre)}</span><small></small></button></li>`).join('')}</ul>
-    <p class="regla">${ui.cuidado}</p>${pie()}`);
+const SECCION = ['dilemas', 'guia', 'tecnicas'];
+function pagCinturon(c, sec = 'dilemas') {
+  const x = T.cinturones[c], de = (o) => Object.entries(o).filter(([, d]) => d.cinturon === c);
+  const ls = de(T.lucha), ts = de(T.tecnicas);
+  const tabs = `<nav class="tabs" aria-label="${ui.secciones}">${SECCION.map((k) => `<a href="#${c}${k === 'dilemas' ? '' : `-${k}`}"${k === sec ? ' aria-current="page"' : ''}>${ui[k]}</a>`).join('')}</nav>`;
+  const cab = `<h1>${x.nombre}: ${x.titulo.toLowerCase()}</h1>${tabs}`;
+  if (sec === 'dilemas') {
+    mostrarPagina(c, null, `${cab}<h2>${ui.enLucha}</h2><p class="baj">${ui.enLuchaBajada}</p>
+      <div class="luchas">${ls.map(([id, d]) => { const n = finales(id).length, v = finales(id).filter((k) => vistos[id]?.includes(k)).length; return `<a href="#lucha-${id}"><b>${esc(d.titulo)}</b><span>${esc(d.nodos[''].preg)}</span><small>${(v ? ui.vistos : ui.finales).replace('{a}', v).replace('{b}', n)}</small></a>`; }).join('')}</div>
+      <h2>${ui.fuera}</h2><p class="baj">${ui.fueraBajada}</p>
+      <ul class="lista">${de(T.dilemas).map(([id, d]) => `<li><a href="#${id}"><span>${esc(d.titulo)}</span>${d.caminos[elegidos[id]] ? `<small>${esc(d.caminos[elegidos[id]].titulo)}</small>` : ''}</a></li>`).join('')}</ul>${pie()}`);
+    mostrarTramo(ls[0][0], '');
+  } else if (sec === 'guia') {
+    const g = T.guias[c], li = (a) => `<ul class="puntos">${a.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+    mostrarPagina(c, g.pasos[0][2], `${cab}<p class="lead">${esc(x.texto)}</p><p class="regla">${esc(x.regla)}</p>
+      <h2>${ui.guiaPasos}</h2><ol class="guia">${g.pasos.map(([t, d, k]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p><button class="ver" data-tec="${k}"><span>${esc(T.tecnicas[k].nombre)}</span> <small></small></button></li>`).join('')}</ol>
+      <h2>${ui.guiaErrores}</h2>${li(g.errores)}<h2>${ui.guiaSenales}</h2>${li(g.senales)}${pie()}`);
+  } else {
+    mostrarPagina(c, ts[0][0], `${cab}<ul class="lista">${ts.map(([id, t]) => `<li><button class="fila" data-tec="${id}"><span>${esc(t.nombre)}</span><small></small></button></li>`).join('')}</ul>
+      <p class="regla">${ui.cuidado}</p>${pie()}`);
+  }
+}
+
+function pagLucha(id) {
+  const d = T.lucha[id], ids = Object.keys(T.lucha), otro = ids[(ids.indexOf(id) + 1) % ids.length];
+  mostrarPagina(d.cinturon, null, `<a class="volver" href="#${d.cinturon}">← ${ui.volver} ${T.cinturones[d.cinturon].nombre.toLowerCase()}</a><div id="nodo"></div>`, true);
+  const ir = (k, foco = true) => {
+    const n = d.nodos[k], partes = k ? k.split('/') : [], fs = finales(id);
+    mostrarTramo(id, k);
+    if (n.fin && !vistos[id]?.includes(k)) { (vistos[id] ||= []).push(k); guardar(); }
+    // Migas: cada decisión tomada, para volver a cualquiera.
+    const migas = partes.map((p, i) => { const de = partes.slice(0, i).join('/'); return `<li><button data-ir="${de}">${esc(d.nodos[de].ops[p])}</button></li>`; }).join('');
+    const v = fs.filter((f) => vistos[id]?.includes(f)).length;
+    $('nodo').innerHTML = (n.fin
+      ? `<div class="final ${n.fin}"><h1 tabindex="-1">${ui[n.fin === 'sigue' ? 'sigue_' : n.fin]}</h1><p>${esc(n.lec)}</p></div>
+        <div class="acciones"><button class="boton" data-ir="${partes.slice(0, -1).join('/')}">${ui.otra}</button>${partes.length > 1 ? `<button class="boton linea" data-ir="">${ui.cero}</button>` : ''}</div>
+        <p class="regla">${ui.vistos.replace('{a}', v).replace('{b}', fs.length)}</p>`
+      : `<p class="quien ${n.quien}">${ui[n.quien === 'vos' ? 'decidis' : 'reacciona']}</p><h1 tabindex="-1">${esc(n.preg)}</h1>
+        <div class="ops">${Object.entries(n.ops).map(([o, t]) => `<button data-ir="${k ? `${k}/` : ''}${o}">${esc(t)}</button>`).join('')}</div>`)
+      + (migas ? `<h2 class="chico">${ui.recorridoD}</h2><ol class="migas">${migas}</ol>` : '')
+      + (n.fin ? `<div class="pie"><a href="#lucha-${otro}">${ui.otroDilema}: ${esc(T.lucha[otro].titulo)}</a><a href="#${d.cinturon}-guia">${ui.verGuia}</a></div><p class="regla">${ui.cuidado}</p>` : '');
+    $('nodo').querySelectorAll('[data-ir]').forEach((b) => { b.onclick = () => ir(b.dataset.ir); });
+    if (foco) { scrollTo(0, 0); $('nodo').querySelector('h1').focus({ preventScroll: true }); }
+  };
+  ir('', false);
 }
 
 function pagDilema(id, abierto = elegidos[id]) {
@@ -148,12 +202,13 @@ function pagFuentes() {
   mostrarPagina(cintaActual || 'blanco', tecActual || 'upa', `<div class="fuentes"><h1>${ui.fuentes}</h1>${T.fuentes.map(([t, d, u]) => `<h2>${t}</h2><p>${esc(d)}</p>${u ? `<a href="${u}" rel="noopener">${u.replace('https://', '')}</a>` : ''}`).join('')}</div>${pie()}`);
 }
 
-function mostrarPagina(cint, tec, html) {
+function mostrarPagina(cint, tec, html, compacta = false) {
   vestir(cint);
+  document.body.classList.toggle('compacta', compacta);
   $('marca').href = `#${cint}`;
   $('cinturones').innerHTML = ORDEN.map((c) => `<a href="#${c}" style="--c:${CINTA[c].c};--punta:${CINTA[c].punta}"${c === cint ? ' aria-current="true"' : ''}><i></i>${T.cinturones[c].nombre}</a>`).join('');
   $('contenido').innerHTML = html;
-  mostrar(tec);
+  if (tec) mostrar(tec);
   document.querySelectorAll('[data-tec]').forEach((b) => {
     rotular(b);
     b.onclick = () => { if (b.dataset.tec === tecActual) { esce?.ir(0); esce?.tocar(true); } else mostrar(b.dataset.tec); };
@@ -163,7 +218,8 @@ function mostrarPagina(cint, tec, html) {
 function ruta(e) {
   const h = decodeURIComponent(location.hash.slice(1));
   if (T.dilemas[h]) pagDilema(h); else if (h === 'mi-camino') pagMia(); else if (h === 'fuentes') pagFuentes();
-  else pagCinturon(ORDEN.includes(h) ? h : 'blanco');
+  else if (h.startsWith('lucha-') && T.lucha[h.slice(6)]) pagLucha(h.slice(6));
+  else { const [c, s] = h.split('-'); pagCinturon(ORDEN.includes(c) ? c : 'blanco', SECCION.includes(s) ? s : 'dilemas'); }
   if (e) { scrollTo(0, 0); $('contenido').focus({ preventScroll: true }); }
 }
 
@@ -171,11 +227,12 @@ $('cinturones').setAttribute('aria-label', ui.cinturones);
 armarMandos(); ruta(); addEventListener('hashchange', ruta);
 
 try {
-  const [{ Escenario }, d] = await Promise.all([import('./escena.js'), fetch('data/tecnicas.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })]);
-  datos = d; esce = new Escenario($('lienzo'), { alCambiar });
+  const traer = (f) => fetch(`data/${f}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const [{ Escenario }, d, l] = await Promise.all([import('./escena.js'), traer('tecnicas'), traer('dilemas')]);
+  datos = d; luchas = l; esce = new Escenario($('lienzo'), { alCambiar });
   window.oss = esce;
-  const c = cintaActual, t = tecActual; cintaActual = tecActual = null;
-  vestir(c); mostrar(t);
+  const c = cintaActual, t = tecActual, e = escenaActual; cintaActual = tecActual = escenaActual = null;
+  vestir(c); if (e) mostrarTramo(e.id, e.camino); else mostrar(t);
 } catch (err) {
   console.error(err);
   $('sin3d').textContent = ui.sin3d; $('sin3d').hidden = false; $('camara').hidden = $('leyenda').hidden = true; $('botones').hidden = true;

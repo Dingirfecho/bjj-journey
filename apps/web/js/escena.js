@@ -192,9 +192,11 @@ export class Escenario {
     this.fig[0].vestir(yo); this.fig[1].vestir(otro);
     this.pedir();
   }
-  cargar(tec) {
+  // conservar: el tramo empalma con el anterior, así que la cámara queda donde está.
+  cargar(tec, conservar = false) {
     this.tec = tec; this.tiempo = 0; this.espera = 0;
-    this.foco = this.centro(0); this.ctl.target.copy(this.foco);
+    if (conservar) { this.ir(0); return; }
+    this.ctl.target.copy(this.centro(0));
     this.vista('frente'); this.ir(0);
   }
   get ultimo() { return this.tec.cuadros.length - 1; }
