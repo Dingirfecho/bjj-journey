@@ -51,7 +51,7 @@ if (code && !releases('production').length) {
   await api('PUT', `${edit}/tracks/production`, { track: 'production', releases: [{ name: `1.0.0 (${code})`, versionCodes: [String(code)], status: 'draft', releaseNotes }] });
   console.log(`Producción: ${code} en borrador`);
 }
-// El mail de contacto es el que se cargó al crear la app: acá no se toca.
-await api('PATCH', `${edit}/details`, { defaultLanguage: 'es-419', contactWebsite: 'https://dingirfecho.github.io/bjj-journey/' });
+// El mismo contacto público que Maratón de la Muzza. Google no guarda la ficha sin un mail.
+await api('PATCH', `${edit}/details`, { defaultLanguage: 'es-419', contactEmail: 'fedeandino@ai-q.fit', contactWebsite: 'https://dingirfecho.github.io/bjj-journey/' });
 await api('POST', `${edit}:commit`);
 console.log('Guardada.');

@@ -67,7 +67,10 @@ const step = async (name, run) => { try { console.log(`${name}: ${await run()}`)
 
 await step('Build', async () => {
   const [build] = await api('GET', `/v1/builds?filter[app]=${app.id}&filter[preReleaseVersion.version]=${version}&sort=-uploadedDate&limit=1`);
-  if (!build) return 'todavía no hay ninguno';
+  if (!build) {
+    const uploads = await api('GET', `/v1/apps/${app.id}/buildUploads?limit=5`);
+    return `todavía no hay ninguno. Envíos: ${uploads.map((u) => `${u.attributes.cfBundleVersion} ${JSON.stringify(u.attributes.state)}`).join(' | ') || 'ninguno'}`;
+  }
   const { version: number, processingState } = build.attributes;
   if (processingState === 'VALID') await api('PATCH', `/v1/appStoreVersions/${current.id}/relationships/build`, { type: 'builds', id: build.id });
   return `${number} ${processingState}`;
