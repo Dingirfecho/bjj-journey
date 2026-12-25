@@ -34,7 +34,7 @@ on:
         default: true
 
 concurrency:
-  group: publicar-apps
+  group: publicar-apps-${{ inputs.plataforma }}
   cancel-in-progress: false
 
 env:
@@ -191,7 +191,16 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: |
           export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
-          printf '%s' "$KS" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          # La contraseña cargada puede traer un espacio o un salto de línea, que Gradle no lee igual que keytool.
+          # Se pasa la misma clave a un archivo temporal con una contraseña de un solo uso.
+          printf '%s' "$KS" | base64 --decode > "$RUNNER_TEMP/original.jks"
+          export UNA_VEZ=$(openssl rand -hex 24)
+          echo "::add-mask::$UNA_VEZ"
+          keytool -importkeystore -noprompt -srckeystore "$RUNNER_TEMP/original.jks" -srcstoretype PKCS12 -srcstorepass:env ANDROID_KEYSTORE_PASSWORD \
+            -destkeystore "$ANDROID_KEYSTORE_PATH" -deststoretype PKCS12 -deststorepass:env UNA_VEZ \
+            || { echo "::error::ANDROID_KEYSTORE_PASSWORD no abre la clave de ANDROID_KEYSTORE"; exit 1; }
+          rm -f "$RUNNER_TEMP/original.jks"
+          export ANDROID_KEYSTORE_PASSWORD="$UNA_VEZ"
           export VERSION_NAME=$(node -p "require('../app/package.json').version")
           # El primer envío a mano suele usar el código 1: arrancamos en 100
           export VERSION_CODE=$((VERSION_CODE + 100))
