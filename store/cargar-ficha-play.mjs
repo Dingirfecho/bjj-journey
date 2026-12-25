@@ -1,4 +1,5 @@
-// Carga en Google Play los textos, el contacto y las imágenes de la ficha. No publica ninguna versión.
+// Carga en Google Play los textos, el contacto y las imágenes de la ficha, y deja la última versión de
+// Prueba interna como borrador en Producción. No envía nada a revisión.
 // Lo corre el workflow "Cargar ficha de Google Play", con la cuenta de servicio del repositorio.
 import { sign } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -31,7 +32,7 @@ const app = `/androidpublisher/v3/applications/${APP_ID}`;
 const { id } = await api('POST', `${app}/edits`, {});
 const edit = `${app}/edits/${id}`;
 
-for (const [language, l] of Object.entries(LOCALES)) {
+if (!process.env.SOLO_VERSION) for (const [language, l] of Object.entries(LOCALES)) {
   const t = texts[l];
   await api('PUT', `${edit}/listings/${language}`, { language, title: t.nombre, shortDescription: t.breve, fullDescription: t.descripcion });
   const shots = (device) => readdirSync(new URL(`screenshots/${l}/${device}/`, here)).sort().map((f) => `screenshots/${l}/${device}/${f}`);
@@ -41,6 +42,14 @@ for (const [language, l] of Object.entries(LOCALES)) {
     for (const f of files) await api('POST', `/upload${edit}/listings/${language}/${kind}?uploadType=media`, readFileSync(new URL(f, here)), f.endsWith('png') ? 'image/png' : 'image/jpeg');
   }
   console.log(`Ficha: ${language}`);
+}
+const { tracks = [] } = await api('GET', `${edit}/tracks`);
+const releases = (name) => tracks.find((t) => t.track === name)?.releases || [];
+const code = Math.max(0, ...releases('internal').flatMap((r) => r.versionCodes || []).map(Number));
+if (code && !releases('production').length) {
+  const releaseNotes = [['es-419', 'Primera versión: 100 dilemas y más de 150 técnicas de jiu-jitsu en 3D, por cinturón.'], ['en-US', 'First version: 100 dilemmas and more than 150 jiu-jitsu techniques in 3D, by belt.']].map(([language, text]) => ({ language, text }));
+  await api('PUT', `${edit}/tracks/production`, { track: 'production', releases: [{ name: `1.0.0 (${code})`, versionCodes: [String(code)], status: 'draft', releaseNotes }] });
+  console.log(`Producción: ${code} en borrador`);
 }
 // El mail de contacto es el que se cargó al crear la app: acá no se toca.
 await api('PATCH', `${edit}/details`, { defaultLanguage: 'es-419', contactWebsite: 'https://dingirfecho.github.io/bjj-journey/' });
