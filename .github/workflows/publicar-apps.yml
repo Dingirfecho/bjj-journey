@@ -164,6 +164,23 @@ jobs:
           done
           exit $falta
 
+      # Se abre con el Java que trae la máquina, el mismo que creó la clave: otras versiones leen distinto una
+      # contraseña con espacios o acentos. Queda en un archivo temporal con una contraseña de un solo uso.
+      - name: Preparar la clave de Android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE }}
+          PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          printf '%s' "$KS" | base64 --decode > "$RUNNER_TEMP/original.jks"
+          export UNA_VEZ=$(openssl rand -hex 24)
+          echo "::add-mask::$UNA_VEZ"
+          keytool -importkeystore -noprompt -srckeystore "$RUNNER_TEMP/original.jks" -srcstoretype PKCS12 -srcstorepass:env PASS \
+            -destkeystore "$RUNNER_TEMP/upload.jks" -deststoretype PKCS12 -deststorepass:env UNA_VEZ \
+            || { echo "::error::ANDROID_KEYSTORE_PASSWORD no abre la clave de ANDROID_KEYSTORE"; exit 1; }
+          rm -f "$RUNNER_TEMP/original.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$UNA_VEZ" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -185,22 +202,9 @@ jobs:
       - name: Compilar y firmar el App Bundle
         working-directory: apps/android
         env:
-          KS: ${{ secrets.ANDROID_KEYSTORE }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'upload' }}
           VERSION_CODE: ${{ github.run_number }}
         run: |
-          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
-          # La contraseña cargada puede traer un espacio o un salto de línea, que Gradle no lee igual que keytool.
-          # Se pasa la misma clave a un archivo temporal con una contraseña de un solo uso.
-          printf '%s' "$KS" | base64 --decode > "$RUNNER_TEMP/original.jks"
-          export UNA_VEZ=$(openssl rand -hex 24)
-          echo "::add-mask::$UNA_VEZ"
-          keytool -importkeystore -noprompt -srckeystore "$RUNNER_TEMP/original.jks" -srcstoretype PKCS12 -srcstorepass:env ANDROID_KEYSTORE_PASSWORD \
-            -destkeystore "$ANDROID_KEYSTORE_PATH" -deststoretype PKCS12 -deststorepass:env UNA_VEZ \
-            || { echo "::error::ANDROID_KEYSTORE_PASSWORD no abre la clave de ANDROID_KEYSTORE"; exit 1; }
-          rm -f "$RUNNER_TEMP/original.jks"
-          export ANDROID_KEYSTORE_PASSWORD="$UNA_VEZ"
           export VERSION_NAME=$(node -p "require('../app/package.json').version")
           # El primer envío a mano suele usar el código 1: arrancamos en 100
           export VERSION_CODE=$((VERSION_CODE + 100))
