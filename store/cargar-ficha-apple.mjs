@@ -75,6 +75,17 @@ await step('Build', async () => {
   if (processingState === 'VALID') await api('PATCH', `/v1/appStoreVersions/${current.id}/relationships/build`, { type: 'builds', id: build.id });
   return `${number} ${processingState}`;
 });
+// Prueba interna: el titular de la cuenta recibe la invitación por mail. No necesita revisión de Apple.
+await step('TestFlight', async () => {
+  const groups = await api('GET', `/v1/apps/${app.id}/betaGroups`);
+  const group = groups.find((g) => g.attributes.isInternalGroup)
+    || await api('POST', '/v1/betaGroups', { type: 'betaGroups', attributes: { name: 'Interno', isInternalGroup: true, hasAccessToAllBuilds: true }, relationships: { app: link('apps', app.id) } });
+  if ((await api('GET', `/v1/betaGroups/${group.id}/betaTesters`)).length) return 'grupo interno listo';
+  const [owner] = await api('GET', '/v1/users?filter[roles]=ACCOUNT_HOLDER');
+  const { username: email, firstName, lastName } = owner.attributes;
+  await api('POST', '/v1/betaTesters', { type: 'betaTesters', attributes: { email, firstName, lastName }, relationships: { betaGroups: { data: [{ type: 'betaGroups', id: group.id }] } } });
+  return 'grupo interno creado, con el titular de la cuenta';
+});
 await step('Precio', async () => {
   const [free] = (await api('GET', `/v1/apps/${app.id}/appPricePoints?filter[territory]=USA&limit=200`)).filter((p) => Number(p.attributes.customerPrice) === 0);
   await api('POST', '/v1/appPriceSchedules', {
