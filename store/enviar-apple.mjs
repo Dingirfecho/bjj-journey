@@ -74,6 +74,10 @@ if (missing.length) {
 }
 await api('PATCH', `/v1/appStoreReviewDetails/${contact.id}`, { type: 'appStoreReviewDetails', id: contact.id, attributes: { demoAccountRequired: false, notes } });
 
+// El video se adjunta a mano; después de enviar, Apple bloquea ese campo.
+const files = await api('GET', `/v1/appStoreReviewDetails/${contact.id}/appStoreReviewAttachments`);
+console.log(`Adjuntos: ${files.map((f) => `${f.attributes.fileName} ${f.attributes.assetDeliveryState?.state}`).join(', ') || 'ninguno'}`);
+if (process.env.ENVIAR === 'si' && !files.length) throw new Error('Falta adjuntar el video en Información para la revisión.');
 if (process.env.ENVIAR !== 'si') {
   console.log('Declaraciones y notas cargadas. No se envió nada a revisión.');
   process.exit();
