@@ -1,0 +1,35 @@
+# Carga las declaraciones y las notas para Apple. Envía la versión a revisión solo si se marca la casilla, con el sí de Federico.
+name: Enviar a revisión de Apple
+
+on:
+  workflow_dispatch:
+    inputs:
+      enviar:
+        description: "Enviar a revisión"
+        type: boolean
+        default: false
+      contacto:
+        description: "Contacto para la revisión, cifrado (opcional: vacío si está cargado en la web)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency: enviar-apple
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, package-manager-cache: false }
+      - run: node store/enviar-apple.mjs
+        env:
+          P8: ${{ secrets.APPLE_APP_STORE }}
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          ENVIAR: ${{ inputs.enviar && 'si' || '' }}
+          CONTACTO: ${{ inputs.contacto }}
+          APP_ID: fit.artesmarciales.oss

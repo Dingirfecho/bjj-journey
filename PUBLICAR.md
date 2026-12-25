@@ -27,7 +27,8 @@ Todo se hace desde GitHub, con el navegador. No hace falta una Mac. Las dos apps
 
 1. **Publicar apps**, en Actions. El iPhone llega a TestFlight. En Android, la primera vez: desmarcar *Subir a Google Play*, descargar `android-aab` y subirlo a mano en *Prueba interna*. Desde la segunda sube solo.
 2. **Cargar ficha de Apple** y **Cargar ficha de Google Play**: textos, capturas, precio, países y último build. No envían nada a revisión.
-3. Completar las declaraciones con `store/FICHAS.md` y enviar a revisión.
+3. **Enviar a revisión de Apple**: sin marcar la casilla, carga las declaraciones y las notas (`store/notas-apple.txt`); con la casilla marcada, además envía. App Privacy se publica a mano en App Store Connect. El video de la app en un iPhone se adjunta antes de enviar, porque después el campo se bloquea.
+4. En Google Play, completar los formularios y los países con `store/FICHAS.md` y enviar a mano.
 
 Google exige una prueba cerrada con 12 personas durante 14 días si la cuenta de Play es personal y posterior al 13 de noviembre de 2023 ([regla](https://support.google.com/googleplay/android-developer/answer/14151465)).
 
