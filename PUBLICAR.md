@@ -21,7 +21,7 @@ Todo se hace desde GitHub, con el navegador. No hace falta una Mac. Las dos apps
 
 **2. Crear la clave de Android.** En Actions, correr **Crear clave de Android**. Al pie de la ejecución, descargar `clave-android`, cargar todo el texto de `ANDROID_KEYSTORE.txt` como `ANDROID_KEYSTORE`, guardar el `.jks` en un lugar seguro y borrar ese archivo de la ejecución.
 
-**3. Crear la app en las tiendas** con el id de arriba: en developer.apple.com (Identifiers), después en App Store Connect, y en Play Console. Idioma principal, español.
+**3. Crear la app en las tiendas** con el id de arriba. Correr antes **Cargar ficha de Apple**: registra el id y termina en error avisando que falta crear la app. Después crearla en App Store Connect (Apps, botón +) y en Play Console (Crear app). Idioma principal, español.
 
 ## Cada versión
 
