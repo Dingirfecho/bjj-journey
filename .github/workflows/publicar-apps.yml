@@ -85,6 +85,8 @@ jobs:
           KEY_ID: ${{ secrets.APPLE_KEY_ID }}
         run: |
           dir="$RUNNER_TEMP/private_keys"; mkdir -p "$dir"
+          # Al pegar un secret se puede colar un salto de línea, y Xcode no lo acepta
+          for v in KEY_ID; do export "$v=$(printf '%s' "${!v}" | tr -d '[:space:]')"; done
           f="$dir/AuthKey_${KEY_ID}.p8"
           # Acepta el .p8 tal cual o codificado en base64
           if printf '%s' "$P8" | grep -q 'BEGIN PRIVATE KEY'; then
@@ -102,6 +104,8 @@ jobs:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           VERSION=$(node -p "require('./apps/app/package.json').version")
+          # Al pegar un secret se puede colar un salto de línea, y Xcode no lo acepta
+          for v in TEAM_ID; do export "$v=$(printf '%s' "${!v}" | tr -d '[:space:]')"; done
           xcodebuild archive \
             -project apps/ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
@@ -115,6 +119,8 @@ jobs:
           ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          # Al pegar un secret se puede colar un salto de línea, y Xcode no lo acepta
+          for v in KEY_ID ISSUER_ID TEAM_ID; do export "$v=$(printf '%s' "${!v}" | tr -d '[:space:]')"; done
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
