@@ -136,7 +136,10 @@ function mostrarDilema(id, cuerno, sigue) {
 
 /* ---------- Páginas ---------- */
 const enlace = (id) => `<a href="#${id}">${esc(T.decisiones[id].titulo)}</a>`;
-const pie = () => `<div class="pie"><a href="#la-cueva">${ui.cueva}</a><a href="#mi-camino">${ui.mi}</a><a href="#fuentes">${ui.fuentes}</a><a href="privacidad.html#${idioma}">${ui.privacidad}</a></div>`;
+// Las apps en las tiendas. No se muestran adentro de la app. Falta Google Play, en revisión.
+const TIENDAS = [['App Store', 'https://apps.apple.com/app/id6852121586']];
+const tiendas = () => self.NATIVA ? '' : TIENDAS.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+const pie = () => `<div class="pie"><a href="#la-cueva">${ui.cueva}</a><a href="#mi-camino">${ui.mi}</a><a href="#fuentes">${ui.fuentes}</a><a href="privacidad.html#${idioma}">${ui.privacidad}</a>${tiendas()}</div>`;
 const invitacion = () => `<aside class="cueva"><h2>${ui.cuevaTitulo}</h2><p>${ui.cuevaTexto}</p><a class="boton" href="#la-cueva">${ui.cueva}</a></aside>`;
 
 const SECCION = ['dilemas', 'guia', 'tecnicas'];
